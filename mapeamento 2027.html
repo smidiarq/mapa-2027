@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa do ano</title>
+<meta name="claude:search" content="Calculadora de planejamento anual para escritórios de arquitetura e interiores. A pessoa preenche propostas, projetos fechados, faturamento e ações de cada mês de 2026, vê ticket médio, conversão e o que movimentou vendas, e calcula a meta chão e a meta teto de 2027. Gráfico de doze meses sobre fundo marrom, com destaque laranja.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#1b1512);--card:light-dark(#fff,#282019);--soft:light-dark(#eceae5,#352b23);--line:light-dark(#cfcac1,#54463a);--ink:light-dark(#1f1713,#f5f0ea);--mut:light-dark(#655c54,#c2b5a9);--deep:light-dark(#3a271d,#120d0a);--acc:light-dark(#b8481a,#f08a52);--onacc:light-dark(#fff,#1b1512)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1040px;margin:auto;padding:clamp(28px,5vw,52px) max(16px,4vw)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,6vw,46px);line-height:1.05;font-weight:600;letter-spacing:-.02em}
+h2{font-size:clamp(24px,4vw,32px);line-height:1.15;font-weight:600;letter-spacing:-.015em}h3{font-size:18px;font-weight:600}
+.mut{color:var(--mut)}.num{font-family:'DM Mono',monospace;font-weight:500;letter-spacing:-.03em}
+button,input,textarea{font:inherit;color:inherit}button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 18px;cursor:pointer;font-weight:500}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label b{display:block;font-weight:500}label small,.hint{display:block;font-size:14px;line-height:1.4;color:var(--mut)}
+.field{display:flex;align-items:center;gap:8px;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 14px}
+.field:focus-within{border-color:var(--acc)}.field span{color:var(--mut);font-size:15px}
+.field input{flex:1;width:100%;height:50px;border:0;background:none;outline:none;font:500 18px 'DM Mono',monospace}
+.alt{background:var(--card)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--deep);color:#f8f2ec}.top .w{padding-bottom:22px}
+.head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end}.head p{margin-top:10px;max-width:56ch;color:#dccdc0}
+.top button{background:none;border-color:#8b7464;color:#f8f2ec}.top :focus-visible{outline-color:#ffb088}
+.ex{margin-top:16px;background:#f08a52;color:#1f1713;border-radius:10px;padding:10px 14px;font-weight:500}
+.chart{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(3px,1vw,10px);margin-top:28px}
+.top .chart button{height:210px;padding:0 0 4px;border:0;border-radius:8px;display:flex;flex-direction:column;justify-content:end;align-items:stretch;gap:6px;font-size:14px;color:#dccdc0}
+.chart i{display:block;background:#a98a75;border-radius:5px 5px 0 0;min-height:3px;transition:height .3s}
+.chart .v{font:500 13px 'DM Mono',monospace;letter-spacing:-.04em}
+.chart .vazio i{background:#6b5548}.top .chart [aria-pressed=true]{background:#533a2c;color:#fff;font-weight:600}.chart [aria-pressed=true] i{background:#f08a52}
+@media(max-width:600px){.chart .v{display:none}.top .chart button{height:150px;font-size:13px}}
+</style>
+<header class="top"><div class="w">
+  <div class="head"><div><h1>Mapa do ano</h1><p>Preencha mês a mês o que aconteceu em 2026. No final, você descobre o que movimentou o seu escritório e qual é a sua meta para 2027.</p></div>
+  <button id="exemplo">Ver um exemplo</button></div>
+  <p class="ex" id="avisoEx" hidden>Você está vendo um exemplo com números fictícios. O que você preencheu continua guardado.</p>
+  <div class="chart" id="chart" role="group" aria-label="Faturamento por mês, escolha um mês para preencher"></div>
+</div></header>
+
+<style>
+.mes{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:22px 0 28px}.tres label{display:flex;flex-direction:column;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chips button{font-weight:400;border-radius:99px}
+.chips [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:500}
+.add{display:flex;gap:8px;max-width:440px}.add .field{flex:1;margin:0}.add input{font:16px 'DM Sans',sans-serif;height:44px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:30px}
+@media(max-width:640px){.tres{grid-template-columns:minmax(0,1fr)}.nav button{padding-inline:12px}}
+</style>
+<section class="alt"><div class="w">
+  <div class="mes"><h2 id="mesNome">Janeiro de 2026</h2><span class="mut" id="prog"></span></div>
+  <div class="tres">
+    <label for="prop"><span><b>Propostas apresentadas</b><small>Quantas você apresentou no mês.</small></span><span class="field"><input id="prop" inputmode="numeric" autocomplete="off" placeholder="0"></span></label>
+    <label for="fech"><span><b>Projetos fechados</b><small>Quantas propostas viraram projeto.</small></span><span class="field"><input id="fech" inputmode="numeric" autocomplete="off" placeholder="0"></span></label>
+    <label for="fat"><span><b>Faturamento do mês</b><small>Valor total dos projetos fechados, mesmo que parcelado.</small></span><span class="field"><span>R$</span><input id="fat" inputmode="numeric" autocomplete="off" placeholder="0"></span></label>
+  </div>
+  <h3>O que você aplicou neste mês?</h3>
+  <div class="chips" id="chips"></div>
+  <form class="add" id="add"><span class="field"><input id="nova" maxlength="40" aria-label="Outra ação" placeholder="Outra ação" autocomplete="off"></span><button>Adicionar</button></form>
+  <p class="hint" style="margin-top:18px">Não fechou nada no mês? Coloque 0. Não lembra o valor exato? Coloque uma estimativa. Mês em branco não entra na média.</p>
+  <div class="nav"><button id="ant">Mês anterior</button><button class="pri" id="prox">Próximo mês</button></div>
+</div></section>
+
+<style>
+.big{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:28px 32px;margin:26px 0}.big>div{border-top:2px solid var(--ink);padding-top:12px}
+.big .num{font-size:clamp(25px,3.6vw,36px);line-height:1.2;overflow-wrap:anywhere}.big .n1{font-size:clamp(34px,6vw,54px);line-height:1.05;color:var(--acc)}
+.ano{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:20px 32px;align-items:end;border-top:1px solid var(--line);padding-top:24px}
+@media(max-width:640px){.big{grid-template-columns:1fr 1fr}.big>div:first-child{grid-column:1/-1}.ano{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section><div class="w">
+  <h2>Como foi o seu 2026</h2>
+  <div class="big">
+    <div><p>Faturamento do ano</p><p class="num n1" id="total"></p><p class="hint" id="totalS"></p></div>
+    <div><p>Média mensal</p><p class="num" id="media"></p><p class="hint" id="mediaS"></p></div>
+    <div><p>Ticket médio</p><p class="num" id="ticket"></p><p class="hint">Faturamento dividido pelos projetos fechados</p></div>
+    <div><p>Melhor mês</p><p class="num" id="melhor"></p><p class="hint" id="melhorS"></p></div>
+    <div><p>Conversão</p><p class="num" id="conv"></p><p class="hint" id="convS"></p></div>
+    <div><p>Mês mais fraco</p><p class="num" id="pior"></p><p class="hint" id="piorS"></p></div>
+  </div>
+  <div class="ano"><label for="f25"><b>Faturamento total de 2025</b><small>Use o mesmo critério de 2026.</small><span class="field"><span>R$</span><input id="f25" inputmode="numeric" autocomplete="off" placeholder="0"></span></label><p id="comp" aria-live="polite"></p></div>
+</div></section>
+
+<style>
+.acts{display:grid;gap:22px;margin:26px 0}.act{display:grid;grid-template-columns:minmax(0,230px) 1fr;gap:6px 24px;align-items:center}
+.ln{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;font-size:14px}.ln>div{background:var(--soft);border-radius:4px}.ln i{display:block;height:14px;border-radius:4px;background:var(--acc)}.ln+.ln{margin-top:5px}.ln+.ln i{background:var(--mut);opacity:.55}
+.ln span{min-width:13.5em}
+@media(max-width:640px){.act{grid-template-columns:minmax(0,1fr)}.ln{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<section class="alt"><div class="w">
+  <h2>O que movimentou o seu ano</h2>
+  <p class="mut" style="margin-top:10px;max-width:64ch">A média de faturamento nos meses em que você aplicou cada ação, comparada com os meses em que não aplicou.</p>
+  <div class="acts" id="acts"></div>
+  <p class="hint" style="max-width:70ch">Use como pista, não como sentença. O conteúdo tem vida longa na venda: um post de março pode trazer um cliente em agosto. Antes de parar uma ação, pense se você aplicou com constância.</p>
+</div></section>
+
+<style>
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:24px 40px;margin:26px 0 34px}.sl{display:flex;gap:16px;align-items:center}.sl input[type=range]{flex:1;accent-color:var(--acc);height:44px}.sl .field{width:108px;flex:none}
+.metas{display:grid;grid-template-columns:1fr 1fr;border-radius:16px;overflow:hidden}.metas>div{padding:clamp(20px,4vw,34px)}
+.chao{background:var(--soft)}.teto{background:var(--deep);color:#f8f2ec}.teto .hint,.teto dt{color:#dccdc0}.metas .num.g{font-size:clamp(32px,5.6vw,52px);line-height:1.15}.teto .g{color:#ff9c66}
+dl{display:grid;grid-template-columns:1fr auto;gap:8px 12px;margin:20px 0 0}dt{color:var(--mut)}dd{margin:0;text-align:right;font-family:'DM Mono',monospace;font-weight:500}
+.cam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:20px}.cam>div{border-top:2px solid var(--ink);padding-top:12px}.cam .num{font-size:22px;margin:6px 0}
+.alerta{margin-top:18px;padding:14px 16px;border-radius:10px;border:1px solid var(--acc)}
+@media(max-width:640px){.ctrl,.metas,.cam{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section><div class="w">
+  <h2>A sua meta para 2027</h2>
+  <div class="ctrl">
+    <div><label for="cres"><b>Quanto quero crescer</b><small>Sobre a sua média mensal de 2026.</small></label><div class="sl"><input type="range" id="cresR" min="0" max="150" step="5" aria-label="Crescimento em porcentagem"><span class="field"><input id="cres" inputmode="numeric" autocomplete="off"><span>%</span></span></div></div>
+    <label for="custo"><b>Quanto o escritório precisa por mês</b><small>Custos fixos, impostos e a sua retirada. Opcional.</small><span class="field"><span>R$</span><input id="custo" inputmode="numeric" autocomplete="off" placeholder="0"></span></label>
+  </div>
+  <div class="metas">
+    <div class="chao"><h3>Meta chão</h3><p class="num g" id="chao"></p><p class="hint" id="chaoS"></p><dl id="chaoD"></dl></div>
+    <div class="teto"><h3>Meta teto</h3><p class="num g" id="teto"></p><p class="hint" id="tetoS"></p><dl id="tetoD"></dl></div>
+  </div>
+  <p class="alerta" id="alerta" hidden></p>
+  <div id="caminhos"><h3 style="margin-top:36px">Três caminhos para chegar ao teto</h3><p class="mut">Cada um mostra o que precisaria mudar se todo o resto ficasse igual. Na prática, você pode combinar um pouco de cada.</p><div class="cam" id="cam"></div></div>
+</div></section>
+
+<style>
+.fim .w{display:grid;gap:16px;justify-items:start}.ac{display:flex;gap:10px;flex-wrap:wrap}
+textarea{width:100%;height:260px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;font:14px/1.5 'DM Mono',monospace}
+</style>
+<section class="alt fim"><div class="w">
+  <h2>Leve para o seu planejamento</h2>
+  <p style="max-width:64ch">Copie o resumo e cole na sua página de Planejamento 2027 no Notion. É com ele que você decide o que repetir, o que mudar e o que parar.</p>
+  <div class="ac"><button class="pri" id="copiar">Copiar resumo</button><button id="limpar">Apagar tudo</button></div>
+  <p id="msg" aria-live="polite" hidden></p>
+  <textarea id="txt" aria-label="Resumo para copiar" readonly hidden></textarea>
+  <p class="hint">O que você preenche fica guardado só neste navegador e não é enviado para ninguém. Se trocar de aparelho ou usar uma janela anônima, os dados não vão junto, por isso copie o resumo antes de sair.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id),M=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const BASE=['Conteúdo constante','Reel que viralizou','Sequência de venda nos stories','Reaquecimento de lead','Ação com corretor','Reels teste','Follow-up de propostas'];
+const KEY='mapa-do-ano-2026',novo=()=>({m:M.map(()=>({prop:'',fech:'',fat:'',a:[]})),extra:[],f25:'',cres:'20',custo:''});
+const EX={m:[[3,0,0,[0]],[4,1,5200,[0,5]],[3,1,4800,[0]],[5,2,10400,[0,2,6]],[4,1,5600,[1,0]],[6,2,11800,[0,2,3,6]],[2,0,0,[]],[4,1,6000,[0,5]],[5,2,9800,[2,6]],[6,2,12400,[0,3,6]],[7,3,16200,[0,2,3,6]],[3,1,5800,[4]]].map(([p,f,v,a])=>({prop:''+p,fech:''+f,fat:''+v,a:a.map(i=>BASE[i])})),extra:[],f25:'68000',cres:'25',custo:'6500'};
+let s=novo(),meu=null,cur=0,apagar=false;
+const ok=d=>d&&Array.isArray(d.m)&&d.m.length===12;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const n=v=>v===''?0:+v,R=v=>'R$ '+Math.round(v).toLocaleString('pt-BR'),D=(v,d=1)=>v.toLocaleString('pt-BR',{maximumFractionDigits:d});
+const pt=v=>v===''?'':(+v).toLocaleString('pt-BR'),save=()=>{if(!meu)try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const plural=(q,a,b)=>q+' '+(q===1?a:b);
+
+function calc(){
+  const sum=k=>s.m.reduce((t,x)=>t+n(x[k]),0),com=s.m.map((x,i)=>({...x,i})).filter(x=>x.fat!=='');
+  const c={total:sum('fat'),prop:sum('prop'),fech:sum('fech'),com};
+  c.media=com.length?c.total/com.length:0;c.ticket=c.fech&&c.total?c.total/c.fech:0;
+  c.conv=c.prop&&c.fech<=c.prop?c.fech/c.prop:0;
+  const np=s.m.filter(x=>x.prop!=='').length;c.pm=np?c.prop/np:0;
+  const o=[...com].sort((a,b)=>n(b.fat)-n(a.fat));c.mel=o[0];c.pior=o.length>1?o[o.length-1]:null;
+  const g=n(s.cres)/100,cu=n(s.custo);c.chao=Math.max(c.media,cu);c.teto=c.media*(1+g);c.baixo=c.media>0&&c.teto<c.chao;
+  const av=l=>l.reduce((t,x)=>t+n(x.fat),0)/l.length;
+  c.acts=[...BASE,...s.extra].map(a=>{const w=com.filter(x=>x.a.includes(a)),z=com.filter(x=>!x.a.includes(a));return{a,q:w.length,w:w.length?av(w):0,z:z.length?av(z):null}}).filter(x=>x.q).sort((x,y)=>(y.w-(y.z??y.w))-(x.w-(x.z??x.w)));
+  return c}
+const need=(c,meta)=>{const pj=c.ticket?Math.ceil(meta*12/c.ticket-1e-9):0;return{pj,pr:pj&&c.conv?Math.ceil(pj/c.conv/12-1e-9):0}};
+
+function show(){
+  const c=calc(),max=Math.max(1,...s.m.map(x=>n(x.fat)));
+  M.forEach((m,i)=>{const b=$('chart').children[i],x=s.m[i];b.setAttribute('aria-pressed',i===cur);b.className=x.fat===''?'vazio':'';
+    b.setAttribute('aria-label',m+', '+(x.fat===''?'não preenchido':R(n(x.fat))));
+    b.children[0].textContent=x.fat===''?'':n(x.fat)>=1000?D(n(x.fat)/1000)+' mil':n(x.fat);b.children[1].style.height=n(x.fat)/max*76+'%'});
+  $('prog').textContent=c.com.length+' de 12 meses preenchidos';
+  $('total').textContent=R(c.total);$('totalS').textContent=plural(c.fech,'projeto fechado','projetos fechados');
+  $('media').textContent=c.com.length?R(c.media):'Preencha';$('mediaS').textContent=c.com.length?'Em '+plural(c.com.length,'mês preenchido','meses preenchidos'):'um mês para começar';
+  $('ticket').textContent=c.ticket?R(c.ticket):'Sem dados';
+  $('conv').textContent=c.conv?D(c.conv*100)+'%':c.prop&&!c.fech?'0%':'Sem dados';
+  $('convS').textContent=c.fech>c.prop&&c.fech?'Há mais projetos fechados do que propostas. Confira os meses.':c.prop?c.fech+' de '+plural(c.prop,'proposta','propostas'):'Projetos fechados sobre propostas';
+  const mm=(x,a)=>{$(a).textContent=x?M[x.i]:'Sem dados';$(a+'S').textContent=x?R(n(x.fat))+(x.a.length?', com '+x.a.join(', ').toLowerCase():', sem ação marcada'):''};mm(c.mel,'melhor');mm(c.pior,'pior');
+  const a=n(s.f25),d=a?(c.total-a)/a*100:0;
+  $('comp').textContent=!a?'Preencha para ver se você cresceu de um ano para o outro.':!c.com.length?'Agora preencha os meses de 2026 para comparar.':(Math.abs(d)<.5?'Você manteve o faturamento de 2025.':d>0?'Você cresceu '+D(d,0)+'% em relação a 2025, '+R(c.total-a)+' a mais.':'Você faturou '+D(-d,0)+'% a menos do que em 2025, uma diferença de '+R(a-c.total)+'.')+(c.com.length<12?' A conta considera só os '+c.com.length+' meses preenchidos de 2026.':'');
+  const mx=Math.max(1,...c.acts.flatMap(x=>[x.w,x.z||0]));
+  $('acts').innerHTML=c.acts.map(x=>`<div class="act"><div><b>${esc(x.a)}</b><small class="hint">${x.q===1?'Só 1 mês, ainda é pouco para concluir':'Aplicada em '+x.q+' meses'}</small></div><div><div class="ln"><div><i style="width:${x.w/mx*100}%"></i></div><span>${R(x.w)} com a ação</span></div>${x.z===null?'<small class="hint">Aplicada em todos os meses, não há com o que comparar.</small>':`<div class="ln"><div><i style="width:${x.z/mx*100}%"></i></div><span>${R(x.z)} sem a ação</span></div>`}</div></div>`).join('')||'<p>Marque as ações de cada mês e preencha o faturamento para ver a comparação.</p>';
+  const has=c.media>0||n(s.custo)>0,f=(v,id)=>{$(id).textContent=v>0?R(v):'Sem dados';const q=need(c,v);$(id+'D').innerHTML=v>0?`<dt>No ano</dt><dd>${R(v*12)}</dd>`+(q.pj?`<dt>Projetos no ano</dt><dd>${q.pj}</dd>`:'')+(q.pr?`<dt>Propostas por mês</dt><dd>${q.pr}</dd>`:''):''};
+  f(c.chao,'chao');f(c.teto,'teto');
+  $('chaoS').textContent=!has?'Preencha os meses de 2026.':n(s.custo)>c.media?'Por mês. É o que o escritório precisa para se sustentar.':'Por mês. É a sua média de 2026, o ano não pode ficar abaixo disso.';
+  $('tetoS').textContent=c.media?'Por mês. É a sua média de 2026 com '+n(s.cres)+'% de crescimento.':'Preencha os meses de 2026.';
+  $('alerta').hidden=!c.baixo;if(c.baixo)$('alerta').textContent='Com esse crescimento, o teto fica abaixo do que o escritório precisa por mês. Para cobrir os custos, você precisa crescer pelo menos '+Math.ceil((c.chao/c.media-1)*100-1e-9)+'%, ou rever os custos.';
+  const r=1+n(s.cres)/100,v=c.ticket&&c.conv&&c.pm&&r>1;$('caminhos').hidden=!v;
+  if(v)$('cam').innerHTML=[['Apresentar mais propostas',D(c.pm)+' → '+D(c.pm*r)+' por mês','Conteúdo, ações de venda e reaquecimento trazem mais conversas.'],['Converter mais',D(c.conv*100)+'% → '+(c.conv*r>1?'mais de 100%':D(c.conv*r*100)+'%'),c.conv*r>1?'Não dá para chegar lá só pela conversão. Combine com outro caminho.':'Follow-up e uma boa apresentação da proposta.'],['Aumentar o ticket médio',R(c.ticket)+' → '+R(c.ticket*r),'Posicionamento, serviços mais completos e clareza de valor.']].map(x=>`<div><b>${x[0]}</b><p class="num">${x[1]}</p><p class="hint">${x[2]}</p></div>`).join('');
+  return c}
+
+function chips(){const x=s.m[cur];$('chips').innerHTML=[...BASE,...s.extra].map(a=>`<button type="button" aria-pressed="${x.a.includes(a)}">${esc(a)}</button>`).join('')}
+function month(){const x=s.m[cur];$('mesNome').textContent=M[cur]+' de 2026';for(const k of['prop','fech','fat'])$(k).value=pt(x[k]);$('ant').disabled=cur===0;$('ant').style.opacity=cur?1:.4;$('prox').textContent=cur===11?'Ver meu resultado':'Ir para '+M[cur+1].toLowerCase();chips();show()}
+function all(){for(const k of['f25','custo','cres'])$(k).value=pt(s[k]);$('cresR').value=n(s.cres);$('avisoEx').hidden=!meu;$('exemplo').textContent=meu?'Voltar para os meus números':'Ver um exemplo';$('txt').hidden=$('msg').hidden=true;month()}
+function num(id,set,lim){$(id).addEventListener('input',e=>{const t=e.target,dir=t.value.slice(t.selectionStart).replace(/\D/g,'').length;const v=t.value.split(',')[0].replace(/\D/g,'').slice(0,lim);set(v===''?'':''+ +v);t.value=v===''?'':pt(+v);let p=t.value.length,k=dir;while(k>0&&p>0){p--;if(/\d/.test(t.value[p]))k--}t.setSelectionRange(p,p);save();show()})}
+const go=(i,f)=>{cur=i;month();if(f)$('prop').focus()};
+
+function resumo(){const c=show(),a=need(c,c.chao),b=need(c,c.teto),o=['# Meu Mapa do ano'+(meu?' (exemplo fictício)':''),'','## 2026','- Faturamento: '+R(c.total)+' ('+c.com.length+' meses preenchidos)','- Média mensal: '+R(c.media),'- Ticket médio: '+(c.ticket?R(c.ticket):'sem dados'),'- Propostas apresentadas: '+c.prop,'- Projetos fechados: '+c.fech,'- Conversão: '+(c.conv?D(c.conv*100)+'%':'sem dados')];
+  if(n(s.f25))o.push('- Faturamento de 2025: '+R(n(s.f25)));
+  o.push('','## Mês a mês');s.m.forEach((x,i)=>{if(x.prop+x.fech+x.fat!==''||x.a.length)o.push('- **'+M[i]+':** '+(x.fat===''?'faturamento não preenchido':R(n(x.fat)))+', '+plural(n(x.prop),'proposta','propostas')+', '+plural(n(x.fech),'fechada','fechadas')+(x.a.length?'. Ações: '+x.a.join(', '):''))});
+  if(c.acts.length){o.push('','## Ações (média de faturamento)');c.acts.forEach(x=>o.push('- **'+x.a+':** '+R(x.w)+' nos meses com a ação'+(x.z===null?'':', '+R(x.z)+' nos meses sem')))}
+  o.push('','## Meta 2027','- Crescimento: '+n(s.cres)+'%');for(const[l,v,q]of[['chão',c.chao,a],['teto',c.teto,b]])if(v)o.push('- **Meta '+l+':** '+R(v)+' por mês, '+R(v*12)+' no ano'+(q.pj?', '+plural(q.pj,'projeto','projetos')+' no ano':'')+(q.pr?', '+plural(q.pr,'proposta','propostas')+' por mês':''));
+  o.push('','## Minha decisão','- Vou repetir: ','- Vou mudar: ','- Vou parar: ');return o.join('\n')}
+
+function start(h){
+  let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(h&&ok(h.s)){s=h.s;meu=ok(h.meu)?h.meu:null;cur=h.cur||0}else if(ok(d))s={...novo(),...d};
+  $('chart').innerHTML=M.map(m=>`<button type="button"><span class="v"></span><i></i><span>${m.slice(0,3)}</span></button>`).join('');
+  [...$('chart').children].forEach((b,i)=>b.onclick=()=>go(i));
+  for(const k of['prop','fech','fat'])num(k,v=>s.m[cur][k]=v,k==='fat'?9:3);
+  num('f25',v=>s.f25=v,10);num('custo',v=>s.custo=v,9);num('cres',v=>{s.cres=v;$('cresR').value=n(v)},3);
+  $('cresR').oninput=e=>{s.cres=e.target.value;$('cres').value=s.cres;save();show()};
+  $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.textContent,l=s.m[cur].a,i=l.indexOf(a);i<0?l.push(a):l.splice(i,1);b.setAttribute('aria-pressed',i<0);save();show()};
+  $('add').onsubmit=e=>{e.preventDefault();const v=$('nova').value.trim();if(!v)return;const a=[...BASE,...s.extra].find(x=>x.toLowerCase()===v.toLowerCase())||v;if(![...BASE,...s.extra].includes(a))s.extra.push(a);if(!s.m[cur].a.includes(a))s.m[cur].a.push(a);$('nova').value='';save();chips();show()};
+  $('ant').onclick=()=>cur&&go(cur-1,1);$('prox').onclick=()=>cur<11?go(cur+1,1):$('total').closest('section').scrollIntoView({behavior:'smooth'});
+  for(const[k,x]of[['prop','fech'],['fech','fat']])$(k).onkeydown=e=>{if(e.key==='Enter')$(x).focus()};$('fat').onkeydown=e=>{if(e.key==='Enter')$('prox').click()};
+  $('exemplo').onclick=()=>{if(meu){s=meu;meu=null}else{meu=s;s=JSON.parse(JSON.stringify(EX))}cur=0;all()};
+  $('copiar').onclick=async()=>{const t=resumo();$('msg').hidden=false;$('txt').value=t;try{await navigator.clipboard.writeText(t);$('txt').hidden=true;$('msg').textContent='Resumo copiado. Agora é só colar no Notion.'}catch(e){$('txt').hidden=false;$('txt').focus();$('txt').select();$('msg').textContent='Copie o texto abaixo e cole no Notion.'}};
+  $('limpar').onclick=e=>{if(!apagar){apagar=true;e.target.textContent='Confirmar: apagar tudo';setTimeout(()=>{apagar=false;e.target.textContent='Apagar tudo'},5000);return}apagar=false;e.target.textContent='Apagar tudo';s=novo();meu=null;cur=0;save();all();scrollTo(0,0)};
+  all()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({s,meu,cur}));hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
